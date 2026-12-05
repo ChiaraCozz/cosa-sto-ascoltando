@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
+  <meta name="referrer" content="no-referrer">
   <title>Cosa sto ascoltando?</title>
 
   <style>
@@ -130,10 +131,31 @@
   </main>
 
   <script>
+    // Legge la chiave segreta dal frammento dell'indirizzo
+    const params = new URLSearchParams(
+      window.location.hash.slice(1)
+    );
+
+    const pageKey = params.get("key");
+
     async function updateTrack() {
+      if (!pageKey) {
+        document.getElementById("title").textContent =
+          "Accesso riservato";
+
+        document.getElementById("error").textContent =
+          "Per ascoltare la musica, utilizza il link della card.";
+
+        document.getElementById("status").textContent = "";
+        return;
+      }
+
       try {
         const response = await fetch("/api/track", {
-          cache: "no-store"
+          cache: "no-store",
+          headers: {
+            "x-page-key": pageKey
+          }
         });
 
         const data = await response.json();
@@ -191,7 +213,9 @@
 
     updateTrack();
 
-    setInterval(updateTrack, 30000);
+    if (pageKey) {
+      setInterval(updateTrack, 30000);
+    }
   </script>
 </body>
 </html>
