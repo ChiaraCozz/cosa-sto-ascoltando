@@ -2,11 +2,20 @@
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
+  // Protezione con chiave segreta
+  const expectedSecret = process.env.PAGE_SECRET;
+  const providedSecret = req.headers["x-page-key"];
+
+  if (!expectedSecret || providedSecret !== expectedSecret) {
+    return res.status(403).json({
+      error: "Accesso non autorizzato."
+    });
+  }
+
   try {
     const redisUrl = process.env.UPSTASH_REDIS_KV_REST_API_URL;
     const redisToken = process.env.UPSTASH_REDIS_KV_REST_API_TOKEN;
 
-    // Recupera il token Spotify da Upstash
     const saved = await fetch(
       `${redisUrl}/get/spotify:refresh_token`,
       {
@@ -25,7 +34,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Richiede un nuovo access token a Spotify
     const credentials = Buffer.from(
       `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`
     ).toString("base64");
@@ -53,9 +61,9 @@ export default async function handler(req, res) {
       });
     }
 
-    // Salva l'eventuale nuovo refresh token
+    // Salva il nuovo refresh token se Spotify lo rinnova
     if (tokenData.refresh_token) {
-      await fetch(
+      const updateResponse = await fetch(
         `${redisUrl}/set/spotify:refresh_token/${encodeURIComponent(tokenData.refresh_token)}`,
         {
           headers: {
@@ -63,11 +71,16 @@ export default async function handler(req, res) {
           }
         }
       );
+
+      if (!updateResponse.ok) {
+        return res.status(500).json({
+          error: "Errore nel rinnovo del collegamento."
+        });
+      }
     }
 
     const accessToken = tokenData.access_token;
 
-    // Controlla il brano attualmente in riproduzione
     const currentResponse = await fetch(
       "https://api.spotify.com/v1/me/player/currently-playing",
       {
@@ -93,7 +106,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // Se non sta suonando nulla, recupera l'ultimo brano ascoltato
     if (!track) {
       const recentResponse = await fetch(
         "https://api.spotify.com/v1/me/player/recently-played?limit=1",
@@ -124,9 +136,7 @@ export default async function handler(req, res) {
       .map(item => item.name)
       .join(", ");
 
-    const query = encodeURIComponent(
-      `${track.name} ${artist}`
-    );
+    const query = encodeURIComponent(`${track.name} ${artist}`);
 
     return res.status(200).json({
       title: track.name,
