@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     const redisUrl = process.env.UPSTASH_REDIS_KV_REST_API_URL;
     const redisToken = process.env.UPSTASH_REDIS_KV_REST_API_TOKEN;
 
-    // Recupera il token Spotify conservato su Upstash
+    // Recupera il token Spotify da Upstash
     const saved = await fetch(
       `${redisUrl}/get/spotify:refresh_token`,
       {
@@ -51,6 +51,18 @@ export default async function handler(req, res) {
       return res.status(502).json({
         error: "Non riesco ad aggiornare il collegamento Spotify."
       });
+    }
+
+    // Salva l'eventuale nuovo refresh token
+    if (tokenData.refresh_token) {
+      await fetch(
+        `${redisUrl}/set/spotify:refresh_token/${encodeURIComponent(tokenData.refresh_token)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${redisToken}`
+          }
+        }
+      );
     }
 
     const accessToken = tokenData.access_token;
