@@ -16,8 +16,9 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 32px 20px 50px;
+      padding: 32px 20px;
       display: flex;
+      align-items: center;
       justify-content: center;
       background: #080808;
       color: #d7bd83;
@@ -30,10 +31,18 @@
       text-align: center;
     }
 
+    .top-image {
+      width: 120px;
+      height: auto;
+      display: block;
+      margin: 0 auto 25px;
+      object-fit: contain;
+    }
+
     h1 {
       font-size: 30px;
       font-weight: normal;
-      margin: 15px 0 32px;
+      margin-bottom: 32px;
     }
 
     #cover {
@@ -92,50 +101,17 @@
       font: 14px Arial, sans-serif;
       line-height: 1.6;
     }
-
-    /* Decorazione finale: maialino dorato */
-    .pig-footer {
-      margin-top: 180px;
-      padding: 20px 0 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .pig-line {
-      height: 1px;
-      flex: 1;
-      background: linear-gradient(
-        to right,
-        transparent,
-        #d7bd83,
-        transparent
-      );
-      box-shadow: 0 0 8px #d7bd83;
-    }
-
-    .pig {
-      width: 105px;
-      height: 105px;
-      overflow: visible;
-      filter: drop-shadow(0 0 5px #b88a3b);
-    }
-
-    .pig path,
-    .pig ellipse,
-    .pig circle {
-      fill: none;
-      stroke: #d7a94f;
-      stroke-width: 2.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
   </style>
 </head>
 
 <body>
   <main>
+    <img
+      class="top-image"
+      src="dust_in_the_wind_0.7_to_2_seconds.png"
+      alt=""
+    >
+
     <h1>Cosa sto ascoltando?</h1>
 
     <img id="cover" alt="Copertina del brano">
@@ -157,56 +133,6 @@
     </div>
 
     <p id="status">Aggiornamento automatico</p>
-
-    <!-- Maialino decorativo in fondo alla pagina -->
-    <div class="pig-footer" aria-hidden="true">
-      <span class="pig-line"></span>
-
-      <svg class="pig" viewBox="0 0 120 120"
-           xmlns="http://www.w3.org/2000/svg">
-
-        <!-- Orecchie -->
-        <path d="M32 37 L25 17 Q24 12 30 14 L47 25"/>
-        <path d="M73 25 L91 14 Q97 12 96 18 L90 38"/>
-
-        <!-- Testa e corpo -->
-        <path d="
-          M29 42
-          C32 25 46 20 61 20
-          C78 20 91 31 94 46
-          C98 60 91 72 83 77
-          C91 82 99 91 98 102
-          C97 110 88 113 78 111
-          L39 111
-          C27 111 21 104 23 94
-          C24 85 29 79 37 75
-          C29 67 26 55 29 42 Z
-        "/>
-
-        <!-- Occhi -->
-        <path d="M43 48 Q46 44 49 48"/>
-        <path d="M72 48 Q75 44 78 48"/>
-
-        <!-- Musetto -->
-        <ellipse cx="60" cy="61" rx="14" ry="10"/>
-        <ellipse cx="55" cy="61" rx="1.5" ry="2"/>
-        <ellipse cx="65" cy="61" rx="1.5" ry="2"/>
-
-        <!-- Sorriso -->
-        <path d="M54 72 Q60 77 66 72"/>
-
-        <!-- Zampette -->
-        <path d="M39 88 Q37 98 39 110"/>
-        <path d="M55 91 Q54 101 54 111"/>
-        <path d="M75 91 Q76 101 76 111"/>
-
-        <!-- Codina arricciata -->
-        <path d="M94 85 Q108 84 105 74 Q103 68 98 72 Q95 76 101 78"/>
-
-      </svg>
-
-      <span class="pig-line"></span>
-    </div>
   </main>
 
   <script>
