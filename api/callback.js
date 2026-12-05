@@ -1,3 +1,4 @@
+
 export default async function handler(req, res) {
   const cookies = Object.fromEntries(
     (req.headers.cookie || "")
@@ -40,12 +41,15 @@ export default async function handler(req, res) {
       }
     );
 
+    const tokens = await tokenResponse.json();
+
     if (!tokenResponse.ok) {
       return res.status(400).send(
-        "Errore Spotify: " + (tokens.error_description || tokens.error || "risposta non valida")
+        "Errore Spotify: " +
+        (tokens.error_description || tokens.error || "risposta non valida")
       );
     }
-    
+
     if (!tokens.refresh_token) {
       return res.status(400).send(
         "Spotify non ha restituito il refresh token."
