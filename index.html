@@ -3,35 +3,195 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
   <title>Cosa sto ascoltando?</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      padding: 32px 20px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #080808;
-      color: #d6b875;
+      color: #d7bd83;
       font-family: Georgia, serif;
+    }
+
+    main {
+      width: 100%;
+      max-width: 390px;
       text-align: center;
     }
+
     h1 {
-      font-size: 2rem;
+      font-size: 30px;
       font-weight: normal;
+      margin-bottom: 32px;
     }
-    p {
+
+    .wave {
+      color: #d7bd83;
+      font-size: 25px;
+      letter-spacing: 5px;
+      margin-bottom: 28px;
+    }
+
+    #cover {
+      width: 230px;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: none;
+      margin: 0 auto 25px;
+      box-shadow: 0 12px 45px #000;
+    }
+
+    #title {
+      color: #f4ead5;
+      font-size: 23px;
+      margin: 0 0 8px;
+    }
+
+    #artist {
       color: #aaa;
-      font-family: Arial, sans-serif;
-      font-size: 0.9rem;
+      font: 15px Arial, sans-serif;
+      margin-bottom: 25px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    a {
+      display: block;
+      padding: 15px;
+      border: 1px solid #d7bd83;
+      border-radius: 3px;
+      color: #d7bd83;
+      text-decoration: none;
+      font: 14px Arial, sans-serif;
+      letter-spacing: 1px;
+    }
+
+    a:hover {
+      background: #d7bd83;
+      color: #080808;
+    }
+
+    #status {
+      color: #888;
+      font: 12px Arial, sans-serif;
+      margin-top: 28px;
+    }
+
+    #error {
+      color: #aaa;
+      font: 14px Arial, sans-serif;
+      line-height: 1.6;
     }
   </style>
 </head>
+
 <body>
   <main>
+    <div class="wave">〰 〰 〰</div>
+
     <h1>Cosa sto ascoltando?</h1>
-    <p>La musica sta per cominciare…</p>
+
+    <img id="cover" alt="Copertina del brano">
+
+    <h2 id="title">La musica sta per cominciare…</h2>
+
+    <p id="artist"></p>
+
+    <div id="error"></div>
+
+    <div class="buttons" id="buttons" hidden>
+      <a id="spotify" target="_blank" rel="noopener">
+        ASCOLTA SU SPOTIFY
+      </a>
+
+      <a id="youtube" target="_blank" rel="noopener">
+        ASCOLTA SU YOUTUBE
+      </a>
+    </div>
+
+    <p id="status">Aggiornamento automatico</p>
   </main>
+
+  <script>
+    async function updateTrack() {
+      try {
+        const response = await fetch("/api/track", {
+          cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || "Brano non disponibile."
+          );
+        }
+
+        document.getElementById("title").textContent =
+          data.title;
+
+        document.getElementById("artist").textContent =
+          data.artist;
+
+        const cover = document.getElementById("cover");
+
+        if (data.image) {
+          cover.src = data.image;
+          cover.style.display = "block";
+        }
+
+        const spotify = document.getElementById("spotify");
+
+        if (data.spotifyUrl) {
+          spotify.href = data.spotifyUrl;
+          spotify.style.display = "block";
+        } else {
+          spotify.style.display = "none";
+        }
+
+        document.getElementById("youtube").href =
+          data.youtubeUrl;
+
+        document.getElementById("buttons").hidden = false;
+
+        document.getElementById("status").textContent =
+          data.source === "current"
+            ? "In riproduzione adesso"
+            : "Ultimo brano ascoltato";
+
+        document.getElementById("error").textContent = "";
+
+      } catch (error) {
+        document.getElementById("error").textContent =
+          error.message;
+
+        document.getElementById("buttons").hidden = true;
+
+        document.getElementById("status").textContent =
+          "Riproverò tra poco";
+      }
+    }
+
+    updateTrack();
+
+    setInterval(updateTrack, 30000);
+  </script>
 </body>
 </html>
