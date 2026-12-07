@@ -3,9 +3,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
-  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cosa sto ascoltando?</title>
 
   <style>
@@ -16,110 +14,104 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 32px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       background: #080808;
-      color: #d7bd83;
-      font-family: Georgia, serif;
+      color: #d4af37;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 30px 20px;
     }
 
-    main {
+    .container {
       width: 100%;
-      max-width: 390px;
-      text-align: center;
+      max-width: 420px;
     }
 
     h1 {
       font-size: 30px;
+      margin-bottom: 35px;
+      color: #d4af37;
       font-weight: normal;
-      margin-bottom: 32px;
     }
 
-    #cover {
-      width: 230px;
-      height: 230px;
+    .cover {
+      width: 240px;
+      height: 240px;
       object-fit: cover;
-      border-radius: 4px;
-      display: none;
-      margin: 0 auto 25px;
-      box-shadow: 0 12px 45px #000;
-    }
-
-    #title {
-      color: #f4ead5;
-      font-size: 23px;
-      margin: 0 0 8px;
-    }
-
-    #artist {
-      color: #aaa;
-      font: 15px Arial, sans-serif;
+      border-radius: 12px;
       margin-bottom: 25px;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.15);
+    }
+
+    .song-title {
+      font-size: 23px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .artist {
+      font-size: 17px;
+      color: #d4af37;
+      margin-bottom: 30px;
     }
 
     .buttons {
       display: flex;
-      flex-direction: column;
+      justify-content: center;
       gap: 12px;
-      margin-top: 25px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
     }
 
-    a {
-      display: block;
-      padding: 15px;
-      border: 1px solid #d7bd83;
-      border-radius: 3px;
-      color: #d7bd83;
+    .buttons a {
       text-decoration: none;
-      font: 14px Arial, sans-serif;
-      letter-spacing: 1px;
-    }
-
-    a:hover {
-      background: #d7bd83;
       color: #080808;
+      background: #d4af37;
+      padding: 12px 20px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: bold;
     }
 
-    #status {
-      color: #888;
-      font: 12px Arial, sans-serif;
-      margin-top: 28px;
+    .status {
+      color: #888888;
+      font-size: 12px;
+      margin-top: 20px;
     }
 
-    #error {
-      color: #aaa;
-      font: 14px Arial, sans-serif;
-      line-height: 1.6;
+    .error {
+      color: #d4af37;
+      font-size: 15px;
+      margin: 25px 0;
+    }
+
+    .signature {
+      color: #d4af37;
+      text-align: center;
+      font-size: 14px;
+      margin-top: 55px;
+      letter-spacing: 1px;
     }
   </style>
 </head>
 
 <body>
-  <main>
+  <div class="container">
+
     <h1>Cosa sto ascoltando?</h1>
 
-    <img id="cover" alt="Copertina del brano">
-
-    <h2 id="title">La musica sta per cominciare…</h2>
-
-    <p id="artist"></p>
-
-    <div id="error"></div>
-
-    <div class="buttons" id="buttons" hidden>
-      <a id="spotify" target="_blank" rel="noopener">
-        ASCOLTA SU SPOTIFY
-      </a>
-
-      <a id="youtube" target="_blank" rel="noopener">
-        ASCOLTA SU YOUTUBE
-      </a>
+    <div id="content">
+      <p>Caricamento...</p>
     </div>
 
-    <p id="status">Aggiornamento automatico</p>
-  </main>
+    <p class="status">Aggiornamento automatico</p>
+
+    <p class="signature">──────── ta Chiara ────────</p>
+
+  </div>
 
   <script>
     const params = new URLSearchParams(
@@ -128,84 +120,72 @@
 
     const pageKey = params.get("key");
 
-    async function updateTrack() {
+    async function loadTrack() {
+      const content = document.getElementById("content");
+
       if (!pageKey) {
-        document.getElementById("title").textContent =
-          "Accesso riservato";
-
-        document.getElementById("error").textContent =
-          "Per ascoltare la musica, utilizza il link della card.";
-
-        document.getElementById("status").textContent = "";
+        content.innerHTML =
+          '<p class="error">Accesso riservato</p>';
         return;
       }
 
       try {
         const response = await fetch("/api/track", {
-          cache: "no-store",
           headers: {
             "x-page-key": pageKey
           }
         });
 
+        if (!response.ok) {
+          throw new Error("Errore nel caricamento");
+        }
+
         const data = await response.json();
 
-        if (!response.ok) {
-          throw new Error(
-            data.error || "Brano non disponibile."
-          );
+        if (!data || !data.title) {
+          content.innerHTML =
+            '<p class="error">Nessun brano disponibile</p>';
+          return;
         }
 
-        document.getElementById("title").textContent =
-          data.title;
+        content.innerHTML = `
+          <img
+            class="cover"
+            src="${data.image || ""}"
+            alt="Copertina del brano"
+          >
 
-        document.getElementById("artist").textContent =
-          data.artist;
+          <div class="song-title">
+            ${data.title}
+          </div>
 
-        const cover = document.getElementById("cover");
+          <div class="artist">
+            ${data.artist || ""}
+          </div>
 
-        if (data.image) {
-          cover.src = data.image;
-          cover.style.display = "block";
-        }
+          <div class="buttons">
+            ${
+              data.spotifyUrl
+                ? `<a href="${data.spotifyUrl}" target="_blank">Ascolta su Spotify</a>`
+                : ""
+            }
 
-        const spotify = document.getElementById("spotify");
-
-        if (data.spotifyUrl) {
-          spotify.href = data.spotifyUrl;
-          spotify.style.display = "block";
-        } else {
-          spotify.style.display = "none";
-        }
-
-        document.getElementById("youtube").href =
-          data.youtubeUrl;
-
-        document.getElementById("buttons").hidden = false;
-
-        document.getElementById("status").textContent =
-          data.source === "current"
-            ? "In riproduzione adesso"
-            : "Ultimo brano ascoltato";
-
-        document.getElementById("error").textContent = "";
+            ${
+              data.youtubeUrl
+                ? `<a href="${data.youtubeUrl}" target="_blank">Cerca su YouTube</a>`
+                : ""
+            }
+          </div>
+        `;
 
       } catch (error) {
-        document.getElementById("error").textContent =
-          error.message;
-
-        document.getElementById("buttons").hidden = true;
-
-        document.getElementById("status").textContent =
-          "Riproverò tra poco";
+        content.innerHTML =
+          '<p class="error">Impossibile caricare il brano</p>';
       }
     }
 
-    updateTrack();
-
-    if (pageKey) {
-      setInterval(updateTrack, 30000);
-    }
+    loadTrack();
+    setInterval(loadTrack, 30000);
   </script>
 </body>
 </html>
