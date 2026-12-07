@@ -2,7 +2,9 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <meta name="referrer" content="no-referrer">
   <title>Cosa sto ascoltando?</title>
 
   <style>
@@ -13,109 +15,148 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: #080808;
-      color: #d4af37;
-      font-family: Arial, sans-serif;
+      padding: 32px 20px;
       display: flex;
-      justify-content: center;
       align-items: center;
-      text-align: center;
-      padding: 30px 20px;
+      justify-content: center;
+      background: #080808;
+      color: #d7bd83;
+      font-family: Georgia, serif;
     }
 
-    .container {
+    main {
       width: 100%;
-      max-width: 420px;
+      max-width: 390px;
+      text-align: center;
+    }
+
+    .heading {
+      width: 100%;
+      margin: 0 auto 32px;
+    }
+
+    .top-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      margin: 0 auto 20px;
     }
 
     h1 {
       font-size: 30px;
-      margin-bottom: 35px;
-      color: #d4af37;
       font-weight: normal;
+      margin: 0;
+      white-space: nowrap;
     }
 
-    .cover {
-      width: 240px;
-      height: 240px;
+    #cover {
+      width: 230px;
+      height: 230px;
       object-fit: cover;
-      border-radius: 12px;
-      margin-bottom: 25px;
-      box-shadow: 0 0 25px rgba(212, 175, 55, 0.15);
+      border-radius: 4px;
+      display: none;
+      margin: 0 auto 25px;
+      box-shadow: 0 12px 45px #000;
     }
 
-    .song-title {
+    #title {
+      color: #f4ead5;
       font-size: 23px;
-      font-weight: bold;
-      margin-bottom: 8px;
-      color: #ffffff;
+      margin: 0 0 8px;
     }
 
-    .artist {
-      font-size: 17px;
-      color: #d4af37;
-      margin-bottom: 30px;
+    #artist {
+      color: #aaa;
+      font: 15px Arial, sans-serif;
+      margin-bottom: 25px;
     }
 
     .buttons {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 25px;
+      margin-top: 25px;
     }
 
-    .buttons a {
+    a {
+      display: block;
+      padding: 15px;
+      border: 1px solid #d7bd83;
+      border-radius: 3px;
+      color: #d7bd83;
       text-decoration: none;
+      font: 14px Arial, sans-serif;
+      letter-spacing: 1px;
+    }
+
+    a:hover {
+      background: #d7bd83;
       color: #080808;
-      background: #d4af37;
-      padding: 12px 20px;
-      border-radius: 25px;
-      font-size: 14px;
-      font-weight: bold;
     }
 
-    .status {
-      color: #888888;
-      font-size: 12px;
-      margin-top: 20px;
+    #status {
+      color: #888;
+      font: 12px Arial, sans-serif;
+      margin-top: 28px;
     }
 
-    .error {
-      color: #d4af37;
-      font-size: 15px;
-      margin: 25px 0;
+    #error {
+      color: #aaa;
+      font: 14px Arial, sans-serif;
+      line-height: 1.6;
     }
 
     .signature {
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 12px;
-      color: #d4af37;
-      font-size: 14px;
-      margin-top: 55px;
+      color: #d7bd83;
+      font: 14px Georgia, serif;
+      margin-top: 45px;
       white-space: nowrap;
     }
 
     .signature span {
       flex: 1;
       height: 1px;
-      background: #d4af37;
+      background: #d7bd83;
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
+  <main>
 
-    <h1>Cosa sto ascoltando?</h1>
+    <div class="heading">
+      <img
+        class="top-image"
+        src="dust_in_the_wind_0.7_to_2_seconds.png"
+        alt=""
+      >
 
-    <div id="content">
-      <p>Caricamento...</p>
+      <h1>Cosa sto ascoltando?</h1>
     </div>
 
-    <p class="status">Aggiornamento automatico</p>
+    <img id="cover" alt="Copertina del brano">
+
+    <h2 id="title">La musica sta per cominciare…</h2>
+
+    <p id="artist"></p>
+
+    <div id="error"></div>
+
+    <div class="buttons" id="buttons" hidden>
+      <a id="spotify" target="_blank" rel="noopener">
+        ASCOLTA SU SPOTIFY
+      </a>
+
+      <a id="youtube" target="_blank" rel="noopener">
+        ASCOLTA SU YOUTUBE
+      </a>
+    </div>
+
+    <p id="status">Aggiornamento automatico</p>
 
     <div class="signature">
       <span></span>
@@ -123,81 +164,94 @@
       <span></span>
     </div>
 
-  </div>
+  </main>
 
   <script>
+    // Legge la chiave segreta dal frammento dell'indirizzo
     const params = new URLSearchParams(
       window.location.hash.slice(1)
     );
 
     const pageKey = params.get("key");
 
-    async function loadTrack() {
-      const content = document.getElementById("content");
-
+    async function updateTrack() {
       if (!pageKey) {
-        content.innerHTML =
-          '<p class="error">Accesso riservato</p>';
+        document.getElementById("title").textContent =
+          "Accesso riservato";
+
+        document.getElementById("error").textContent =
+          "Per ascoltare la musica, utilizza il link della card.";
+
+        document.getElementById("status").textContent = "";
         return;
       }
 
       try {
         const response = await fetch("/api/track", {
+          cache: "no-store",
           headers: {
             "x-page-key": pageKey
           }
         });
 
-        if (!response.ok) {
-          throw new Error("Errore nel caricamento");
-        }
-
         const data = await response.json();
 
-        if (!data || !data.title) {
-          content.innerHTML =
-            '<p class="error">Nessun brano disponibile</p>';
-          return;
+        if (!response.ok) {
+          throw new Error(
+            data.error || "Brano non disponibile."
+          );
         }
 
-        content.innerHTML = `
-          <img
-            class="cover"
-            src="${data.image || ""}"
-            alt="Copertina del brano"
-          >
+        document.getElementById("title").textContent =
+          data.title;
 
-          <div class="song-title">
-            ${data.title}
-          </div>
+        document.getElementById("artist").textContent =
+          data.artist;
 
-          <div class="artist">
-            ${data.artist || ""}
-          </div>
+        const cover = document.getElementById("cover");
 
-          <div class="buttons">
-            ${
-              data.spotifyUrl
-                ? `<a href="${data.spotifyUrl}" target="_blank">Ascolta su Spotify</a>`
-                : ""
-            }
+        if (data.image) {
+          cover.src = data.image;
+          cover.style.display = "block";
+        }
 
-            ${
-              data.youtubeUrl
-                ? `<a href="${data.youtubeUrl}" target="_blank">Cerca su YouTube</a>`
-                : ""
-            }
-          </div>
-        `;
+        const spotify = document.getElementById("spotify");
+
+        if (data.spotifyUrl) {
+          spotify.href = data.spotifyUrl;
+          spotify.style.display = "block";
+        } else {
+          spotify.style.display = "none";
+        }
+
+        document.getElementById("youtube").href =
+          data.youtubeUrl;
+
+        document.getElementById("buttons").hidden = false;
+
+        document.getElementById("status").textContent =
+          data.source === "current"
+            ? "In riproduzione adesso"
+            : "Ultimo brano ascoltato";
+
+        document.getElementById("error").textContent = "";
 
       } catch (error) {
-        content.innerHTML =
-          '<p class="error">Impossibile caricare il brano</p>';
+        document.getElementById("error").textContent =
+          error.message;
+
+        document.getElementById("buttons").hidden = true;
+
+        document.getElementById("status").textContent =
+          "Riproverò tra poco";
       }
     }
 
-    loadTrack();
-    setInterval(loadTrack, 30000);
+    updateTrack();
+
+    if (pageKey) {
+      setInterval(updateTrack, 30000);
+    }
   </script>
 </body>
 </html>
